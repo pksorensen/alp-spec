@@ -80,6 +80,26 @@ A capability tag on a Station or a Runner. The Server matches Station labels to 
 
 Examples: `linux`, `claude-code`, `gpu`, `x86_64`, `vibecheck`
 
+### Fan-Out
+The act of a Station's Agent spawning N Child Tasks at a downstream Station via the fan-out API (v1.1). The spawning Task becomes the join task — it waits for its children before continuing. Not to be confused with the reference implementation's in-session subagent hint (`OperatorConfig.orchestration.fanOut`).
+
+*See [12-fan-out-join.md](12-fan-out-join.md)*
+
+### Child Task
+A Task created by a Fan-Out. It references its parent Task and flows through Transition Rules like any other Task, except that arriving at its parent's Join Station settles it instead of dispatching it.
+
+*See [12-fan-out-join.md](12-fan-out-join.md)*
+
+### Join Station
+The Station where a fan-out parent waits for its Child Tasks. Children collect here; the parent's Job at this Station is dispatched only when every child has Settled (or the join is force-released).
+
+*See [12-fan-out-join.md](12-fan-out-join.md)*
+
+### Settled
+A per-Task resting predicate: the Task's work reached a final outcome (`success` or `failure`) and nothing further was dispatched for it. Joins wait on Settled, not on raw Job conclusions. Every dispatch clears Settled.
+
+*See [12-fan-out-join.md](12-fan-out-join.md)*
+
 ---
 
 ## The Critical Distinction: Runner vs Agent

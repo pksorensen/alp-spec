@@ -72,8 +72,13 @@ success    failure
 | `claimed` | A Runner has claimed the Job; Operator is starting |
 | `in_progress` | Operator has started the Agent; work is underway |
 | `awaiting_review` | Task has reached a Human Review Gate and is paused pending approval |
+| `held` | (v1.1) A fan-out parent's dispatch is held because not all of its Child Tasks have Settled. A sibling of `awaiting_review`: the Task is paused before `queued`, released by the join (or by force release) instead of by a human approval. Reference implementation flag: `joinHeld`. See [12-fan-out-join.md](12-fan-out-join.md) |
 | `completed` | All Stations finished successfully |
 | `failed` | A Station failed with no applicable retry or recovery rule |
+
+### Settled (v1.1)
+
+Alongside the states above, v1.1 defines **Settled** — a resting predicate rather than a queue state: the Task's work reached a final outcome (`success` or `failure`) and no further dispatch was chained. Fan-out joins wait on Settled. Every dispatch clears it. The full settle rules (including how Child Tasks settle by arriving at their parent's Join Station) are normative in [12-fan-out-join.md](12-fan-out-join.md#settle-rules).
 
 ---
 
@@ -95,8 +100,35 @@ interface TaskData {
   labels?: string[];
   pendingGateId?: string;     // Set when task is in awaiting_review state
   assemblyLineRepo?: AssemblyLineRepo;  // Provisioned when createAssemblyLineRepo fires
+
+  // ── Fan-Out / Join (v1.1 — see 12-fan-out-join.md) ──
+  parentTask?: string;        // Set on a Child Task: id of the spawning (join) Task.
+                              // Reference implementation: `parentTaskId`
+  blockedBy?: string[];       // On a fan-out parent: the Child Task ids the join waits on.
+                              // Reference implementation: `blockedByTaskIds`
+  joinStation?: string;       // On a fan-out parent: Station where children collect and
+                              // settle instead of dispatching.
+                              // Reference implementation: `joinColumnId`
+  settled?: Settled;          // Resting outcome of this Task's work. Cleared on every dispatch.
+  childResults?: Record<string, ChildResult>; // On a fan-out parent: aggregated at Join Release,
+                              // keyed by Child Task id. Feeds {{children.results}}
+
   createdAt: number;          // Unix ms
   updatedAt: number;          // Unix ms
+}
+
+interface Settled {
+  conclusion: 'success' | 'failure';
+  at: number;       // Unix ms
+  jobId?: string;   // Job that settled the Task (idempotency guard)
+  actor?: string;   // e.g. 'runner_job', 'join_arrival', 'manual'
+  result?: string;  // Station output captured at settle time
+}
+
+interface ChildResult {
+  title: string;
+  conclusion: string; // 'success' | 'failure' | 'missing' | 'unresolved'
+  result: string;     // the child's final Station output summary
 }
 
 interface AssemblyLineRepo {

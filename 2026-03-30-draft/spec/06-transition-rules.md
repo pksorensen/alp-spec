@@ -122,6 +122,12 @@ The Agent signals its outcome via **exit code**: exit 0 = success, non-zero = fa
 
 ---
 
+## Fan-Out / Join (v1.1)
+
+Parallel fan-out/join — a Station's Agent spawning N Child Tasks whose settlement gates the parent's next dispatch — was long listed as a future direction and is now specified as a v1.1 extension: see [12-fan-out-join.md](12-fan-out-join.md). Transition Rules themselves are unchanged by it; children match rules like any Task, and the join semantics live in the dispatch path.
+
+---
+
 ## Future Directions: Agentic Conditions
 
 > This section describes planned v2 capabilities. Nothing below is part of the current specification.

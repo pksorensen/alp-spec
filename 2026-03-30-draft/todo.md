@@ -16,6 +16,7 @@
 | `spec/09-operator.md` | DRAFT | Completion signaling, vibecast pattern, sandbox note |
 | `spec/10-agent.md` | DRAFT | Assembly Line Repository, exit codes |
 | `spec/11-security.md` | DONE | Runner security model, credential server, egress proxy, DMZ human gate |
+| `spec/12-fan-out-join.md` | DRAFT | v1.1 Fan-Out/Join extension — parent-as-join, settle rules, join release, shared repository |
 | `diagrams/architecture.drawio` | DONE | 4-role system architecture diagram |
 | `diagrams/task-lifecycle.drawio` | DONE | State machine with all transitions |
 | `diagrams/client-server-flow.drawio` | DONE | 9-step sequence diagram with phase bands |
@@ -26,6 +27,7 @@
 | `examples/vibecheck.md` | DONE | Full 8-station pipeline, all prompts complete |
 | `examples/hello-world.md` | DONE | Minimal 2-station example with curl + step table |
 | `examples/coolify-registry-deploy.md` | DONE | Credential-gated build + deploy example with Coolify + ghcr.io |
+| `examples/fan-out-join.md` | DRAFT | 4-station research line: SCOPE fan-out → RESEARCH children → SYNTHESIZE join → DELIVER |
 
 ---
 
@@ -65,7 +67,7 @@
 | Q9 | Completion signal? | Process exit code + defined outcome schema. Operator elicitation method is implementation detail. | 2026-03-30 |
 | Q10 | Label matching semantics? | Runner's labels must be a superset of Station's required labels | 2026-03-30 |
 | Q11 | Multiple Agent Definitions per Station? | No — one Agent Definition per Station in v1 | 2026-03-30 |
-| Q12 | Station output passing? | Assembly Line Repository only | 2026-03-30 |
+| Q12 | Station output passing? | Assembly Line Repository only *(amended 2026-07-04: a Child Task shares its parent's Assembly Line Repository — see Decisions Log)* | 2026-03-30 |
 
 ---
 
@@ -83,3 +85,6 @@
 | 2026-03-30 | Stage Repository → **Assembly Line Repository** | Renamed to reflect that it belongs to the Assembly Line, not a generic staging area |
 | 2026-03-30 | Transition conditions v1 → outcome-only | Matches current implementation; agentic conditions reserved for v2 |
 | 2026-03-30 | Agentic conditions concept → document as v2 direction | Two types: agentic (LLM evaluator) + hook (script). Blocked task returns to current station with feedback. |
+| 2026-07-04 | Fan-Out/Join added as **v1.1** (spec/12) | The one sanctioned parallelism carve-out to the Linearity Constraint. Parent-as-join model: the spawning Task waits (`held`) until every Child Task has Settled; join release is at-most-once. Written from the reference implementation. |
+| 2026-07-04 | Child Tasks **share the parent's Assembly Line Repository** — amends Q12 | Smallest coherent delta to "Assembly Line Repository only": children inherit the parent's repository at spawn and write under `reports/children/<slug>/`, so the Join Station reads all child artifacts from the one repo. Per-child repos would leave the join agent with no URL/token for child outputs. |
+| 2026-07-04 | Settled predicate: job at rest with no chained dispatch; every dispatch clears it | Joins wait on Settled, not raw Job conclusions. Arrival at the Join Station settles a child instead of dispatching it; abnormal conclusions, pending questions, gate holds, held joins, and runner-death cancellations do NOT settle — humans retry or force-release. |

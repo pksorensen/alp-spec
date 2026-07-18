@@ -46,8 +46,10 @@ The reference implementations are:
 | Build a **Runner** | [spec/08-runner.md](spec/08-runner.md) |
 | Build an **Operator** | [spec/09-operator.md](spec/09-operator.md) |
 | Understand Agents | [spec/10-agent.md](spec/10-agent.md) |
+| Understand parallel Tasks (v1.1) | [spec/12-fan-out-join.md](spec/12-fan-out-join.md) |
 | See a real-world example | [examples/vibecheck.md](examples/vibecheck.md) |
 | Start minimal | [examples/hello-world.md](examples/hello-world.md) |
+| See fan-out/join in action | [examples/fan-out-join.md](examples/fan-out-join.md) |
 
 ---
 

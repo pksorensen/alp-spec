@@ -83,6 +83,8 @@ See [spec/10-agent.md](10-agent.md) for how Agents use the repository.
 
 > **Note:** Linearity is a v1 constraint, not a permanent design choice. The Transition Rule schema is designed to accommodate `goto` rules that enable conditional routing in a future version. See [spec/06-transition-rules.md](06-transition-rules.md) for the forward-looking design.
 
+**v1.1 — Fan-Out / Join.** There is exactly one sanctioned parallelism carve-out: a Station's Agent may fan a Task out into N Child Tasks that run a downstream Station in parallel, with the parent Task waiting at a Join Station until every child has Settled. The Assembly Line itself stays linear — only Tasks fan out, and only through the protocol defined in [spec/12-fan-out-join.md](12-fan-out-join.md).
+
 ---
 
 ## Default Transition Behavior
@@ -96,3 +98,5 @@ When an Assembly Line has no Transition Rules defined, the Server uses the follo
 | Station fails | Task → `failed`, pipeline stops |
 
 Transition Rules override this default on a per-station basis. See [06-transition-rules.md](06-transition-rules.md).
+
+> **Reference-implementation divergence:** agentics.dk does **not** implement these defaults. It only moves a Task when an explicit Transition Rule matches — a Station with no outgoing rule leaves the Task resting where it is (which is also what makes a Task *Settled* in [spec/12-fan-out-join.md](12-fan-out-join.md)). Assembly Line authors targeting the reference implementation should always write explicit Transition Rules rather than relying on this table.
