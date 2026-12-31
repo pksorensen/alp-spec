@@ -107,6 +107,8 @@ Authorization: Bearer {token}
 { "action": "approve" | "reject", "reason": "Looks good / reason for rejection" }
 ```
 
+A Gate is often about a pull request. A Server MAY show its live state beside the decision, as reported by a Runner: see [Change Request Reports](07-server.md#optional-change-request-reports).
+
 ---
 
 ## Condition Semantics

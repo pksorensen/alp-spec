@@ -129,6 +129,64 @@ Approves or rejects a Task at a Human Review Gate.
 
 ---
 
+### Optional: Change Request Reports
+
+A Server has no credential for the Git host, but a Runner does. A Runner that declares the capability `pr-monitor:v1` tells the Server how the pull requests are that its Tasks wait for.
+
+```
+GET /api/owners/{owner}/projects/{project}/runners/change-requests
+Authorization: Bearer {runnerToken}
+```
+
+**Response:** what this Runner should look at now. The Server decides which and how often; an empty list means nothing is due.
+
+```json
+{ "changeRequests": [{ "url": "https://github.com/acme/widgets/pull/17" }] }
+```
+
+The Runner reads each one and answers:
+
+```
+POST /api/owners/{owner}/projects/{project}/runners/change-requests
+Authorization: Bearer {runnerToken}
+```
+
+```typescript
+interface ChangeRequestReports {
+  reports: {
+    url: string;                  // exactly as handed out
+    state: 'open' | 'merged' | 'closed';
+    draft: boolean;
+    head: string;                 // commit
+    branch: string;
+    base: string;
+    mergedBy?: string;
+    mergedAt?: string;            // ISO 8601, as are the times below
+    merge: 'clean' | 'conflicts' | 'behind' | 'blocked' | 'unknown';
+    review: 'none' | 'approved' | 'changes_requested';
+    reviewRequired: boolean;
+    checks: {
+      name: string;
+      result: 'passed' | 'failed' | 'running' | 'waiting' | 'skipped';
+      required: boolean;
+      startedAt?: string;
+      endedAt?: string;
+    }[];
+    size: { files: number; added: number; removed: number; commits: number };
+  }[];
+  failures?: { url: string; reason: 'no-access' | 'not-found' | 'error' }[];
+}
+```
+
+- `merge` is `unknown` while the host is still working it out. It MUST NOT be reported or shown as a conflict.
+- A pull request link is text an Agent wrote. The Server MUST only hand out links to the Assembly Line's own repository, and MUST refuse a report about a URL it did not hand out.
+- The Server MUST count the age of a report from when it received it, not from a time in the report.
+- Names of checks and branches are for the project's members, also when the project is open to others.
+
+A Server without this endpoint answers `404`, which a Runner treats as nothing to do.
+
+---
+
 ## Authentication
 
 > **⚠️ Work in progress.** Authentication in ALP is an area of active development. The current implementation uses Bearer tokens. The details below reflect the current state and will be formalised in a future version of the spec.

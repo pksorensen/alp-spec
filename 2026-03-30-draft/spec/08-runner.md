@@ -103,6 +103,15 @@ A Runner's labels are what the Server uses to route Jobs to it. Labels should de
 
 The Station's `labels` array lists what is **required**. The Runner's registered labels must be a **superset** of the Station's requirements.
 
+### Optional: `pr-monitor:v1`
+
+A Runner that can read pull requests on the project's Git host MAY declare `pr-monitor:v1` and serve [Change Request Reports](07-server.md#optional-change-request-reports). It:
+
+- MUST declare it only while it has a usable credential for that host.
+- MUST check that a URL is in the project's own repository before using that credential.
+- MUST answer with a failure rather than a partial report. A missing list of checks would read as "nothing failed".
+- MUST ask independently of the job poll, which can stand still while a Job runs, and MUST NOT let a failure here affect a Job.
+
 ---
 
 ## Security Responsibilities
